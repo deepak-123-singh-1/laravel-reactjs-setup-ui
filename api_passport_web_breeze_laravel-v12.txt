@@ -1,0 +1,55 @@
+-------------- api and web manage by single Laravel application ---------------------
+
+composer create-project laravel/laravel api_passport_web_breeze_laravel-v12
+composer create-project laravel/laravel:^11.0 api_passport_web_breeze_laravel-v12
+
+
+----- composer require laravel/breeze --dev
+----- php artisan breeze:install
+
+----- composer require jenssegers/mongodb
+----- composer require jenssegers/mongodb --ignore-platform-reqs
+
+----- .env file
+	DB_CONNECTION=mongodb
+	DB_HOST=127.0.0.1
+	DB_PORT=27017
+	DB_DATABASE=api_web_mongoDB
+	DB_USERNAME=root
+	DB_PASSWORD=
+
+----- config/database.php
+	'connections' => [
+		'mongodb' => [
+			'driver' => 'mongodb',
+			'dsn' => 'mongodb://localhost:27017',
+			'database' => env('DB_DATABASE', 'seospay_db'),
+		],
+	]
+
+----- app/models/user.php
+	use MongoDB\Laravel\Auth\User as Authenticatable;
+	use MongoDB\Laravel\Eloquent\SoftDeletes;
+----- database/migrations/0001_01_01_000000_create_users_table.php
+	$table->softDeletes();
+
+
+----- composer require laravel/passport
+----- php artisan install:api --passport
+      ( INFO  API scaffolding installed. Please add the [Laravel\Passport\HasApiTokens] trait to your User model.)
+
+----- app/models/user.php
+	use Laravel\Passport\HasApiTokens;
+
+
+
+----- php artisan migrate
+	/
+	npm install && npm run dev
+
+
+
+
+
+
+

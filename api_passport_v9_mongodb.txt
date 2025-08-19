@@ -1,0 +1,173 @@
+composer create-project laravel/laravel:^9.0 api_passport
+
+composer require jenssegers/mongodb
+/
+composer require jenssegers/mongodb --ignore-platform-reqs
+
+	** .env
+		DB_CONNECTION=mongodb
+		DB_HOST=127.0.0.1
+		DB_PORT=27017
+		DB_DATABASE=seospay_dashboard_tech
+		DB_USERNAME=root
+		DB_PASSWORD=
+
+	** config/database.php
+		'mongodb' => [
+			'driver' => 'mongodb',
+			'dsn' => 'mongodb://localhost:27017',
+			'database' => env('DB_DATABASE', 'seospay_db'),
+		],
+	** app/models/user.php
+		use Jenssegers\Mongodb\Auth\User as Authenticatable;
+		class User extends Authenticatable {}
+
+php artisan migrate
+
+php artisan migrate:fresh
+
+composer require laravel/passport
+
+php artisan passport:install
+	** "if not install propper then install another ways"
+	php artisan make:command MongoDBPassportFix
+		** app\Console\Commands\MongoDBPassportFix.php - (https://github.com/sadnub/laravel-mongodb-passport-fix/tree/master)
+
+<?php
+
+namespace App\Console\Commands;
+use Illuminate\Console\Command;
+
+class MongoDBPassportFix extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'fix:passport
+                            {--rollback : Rollback the Passport fix}';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Fixes passport for MongoDB support';
+
+    /**
+     * MongoDB Model to use
+     *
+     * @var string
+     */
+    protected $mongo_model = 'Jenssegers\Mongodb\Eloquent\Model';
+
+    /**
+     * Laravel Eloquent Model to Replace with
+     *
+     * @var string
+     */
+    protected $laravel_model = 'Illuminate\Database\Eloquent\Model';
+
+    /**
+     * Passport vendor files location
+     *
+     * @var string
+     */
+    protected $passport_path = 'vendor/laravel/passport/src/';
+
+    /**
+     * Create a new command instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    /**
+     * Execute the console command.
+     *
+     * @return mixed
+     */
+    public function handle()
+    {
+        //
+        if (!$this->option('rollback'))
+        {
+          	$this->fixFiles();
+          	$this->info("Passport Files have been fixed for MongoDB");
+        } else {
+          
+            $this->rollbackFiles();
+            $this->info("Passport Files have been rolled back for MongoDB");
+        }
+    }
+    
+    /**
+     * Searches and fixes the passport files
+     *
+     * @return void
+     */
+    protected function fixFiles()
+    {
+
+    	foreach (glob(base_path($this->passport_path) . '*.php') as $filename)
+    	{
+    	    $file = file_get_contents($filename);
+    	    file_put_contents($filename, str_replace($this->laravel_model, $this->mongo_model, $file));
+    	    //$this->info($filename . " has been Checked/Modified");
+    	}
+
+    }
+    
+    protected function rollbackFiles()
+    {
+
+    	foreach (glob(base_path($this->passport_path) . '*.php') as $filename)
+    	{
+    	    $file = file_get_contents($filename);
+    	    file_put_contents($filename, str_replace($this->mongo_model, $this->laravel_model, $file));
+    	    //$this->info($filename . " has been Checked/Modified");
+    	}
+
+    }
+}
+
+php artisan fix:passport
+// php artisan install:api --passport
+	** config/auth.php
+		'guards' => [
+        		'web'------,
+			'api' => [
+      				'driver' => 'passport',
+      				'provider' => 'users',
+   			],
+    		],
+	** app/models/user.php
+		use Laravel\Passport\HasApiTokens;
+		class User extends Authenticatable {
+			use HasApiTokens;
+		}
+	** database/migrations/YYYY_MM_DD_000000_create_users_table.php
+		use Illuminate\Foundation\Testing\DatabaseMigrations;
+		return new class extends Migration
+		{
+    			use DatabaseMigrations;
+		}
+
+php artisan passport:install
+
+
+
+
+		
+php artisan migrate:fresh
+
+
+
+
+
+
+
